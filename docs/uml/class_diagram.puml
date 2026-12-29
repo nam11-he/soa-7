@@ -1,0 +1,57 @@
+@startuml
+title Design Class Diagram - De tai 12: Quan ly cua hang hoa va qua tang
+
+package "Salespoint Framework" {
+  class Product
+  class Order
+  interface Catalog
+  interface UniqueInventory
+  class Cart
+}
+
+package "Domain & Adaptation" {
+  class GiftProduct {
+    - occasion: String
+    - wrappingStyle: String
+    - preparationTimeMinutes: int
+    - active: boolean
+  }
+
+  class GiftOrder {
+    - giftMessage: String
+    - requestedWrapping: String
+    - targetOccasion: String
+  }
+
+  interface GiftPrototype {
+    + cloneGift(): GiftCustomization
+  }
+
+  class GiftCustomization {
+    - wrappingStyle: String
+    - giftMessage: String
+    - extraFee: BigDecimal
+    + cloneGift(): GiftCustomization
+  }
+}
+
+package "Service & Configuration" {
+  class ShopConfiguration <<Singleton>> {
+    - lowStockThreshold: int
+    - defaultGiftWrapFee: BigDecimal
+    - shopName: String
+  }
+
+  class GiftSaleService {
+    + checkout(cart: Cart, userAccount: UserAccount, template: GiftCustomization): GiftOrder
+  }
+}
+
+Product <|-- GiftProduct
+Order <|-- GiftOrder
+GiftPrototype <|.. GiftCustomization
+GiftSaleService --> Catalog
+GiftSaleService --> UniqueInventory
+GiftSaleService --> ShopConfiguration
+GiftSaleService ..> GiftCustomization : clones
+@enduml
