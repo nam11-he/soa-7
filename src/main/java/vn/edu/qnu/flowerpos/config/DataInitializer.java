@@ -31,20 +31,20 @@ public class DataInitializer implements CommandLineRunner {
         if (userRepo.count() == 0) {
             String pw = passwordEncoder.encode("123");
             userRepo.saveAll(List.of(
-                new UserAccount("admin", pw, "Trần Văn Nam (Quản lý)", Role.MANAGER),
-                new UserAccount("manager2", pw, "Phạm Quang Tùng (Quản lý)", Role.MANAGER),
-                new UserAccount("staff1", pw, "Nguyễn Thị Hoa (Nhân viên)", Role.STAFF),
-                new UserAccount("staff2", pw, "Lê Minh Khoa (Nhân viên)", Role.STAFF),
-                new UserAccount("staff3", pw, "Phạm Nguyên Minh Tấn (NV)", Role.STAFF),
-                new UserAccount("staff4", pw, "Võ Thu Trang (Nhân viên)", Role.STAFF),
-                new UserAccount("khach1", pw, "Nguyễn An", Role.CUSTOMER),
-                new UserAccount("khach2", pw, "Trần Bình", Role.CUSTOMER),
-                new UserAccount("khach3", pw, "Lê Chi", Role.CUSTOMER),
-                new UserAccount("khach4", pw, "Phạm Dũng", Role.CUSTOMER),
-                new UserAccount("khach5", pw, "Hoàng Em", Role.CUSTOMER),
-                new UserAccount("khach6", pw, "Đỗ Giang", Role.CUSTOMER),
-                new UserAccount("khach7", pw, "Bùi Hải", Role.CUSTOMER),
-                new UserAccount("khach8", pw, "Vũ Khánh", Role.CUSTOMER)
+                new UserAccount("admin", pw, "Trần Văn Nam (Quản lý)", "0968119088", "170 An Dương Vương, Quy Nhơn", Role.MANAGER),
+                new UserAccount("manager2", pw, "Phạm Quang Tùng (Quản lý)", "0912345670", "170 An Dương Vương, Quy Nhơn", Role.MANAGER),
+                new UserAccount("staff1", pw, "Nguyễn Thị Hoa (Nhân viên)", "0912345671", "Quầy POS 1 - QNU", Role.STAFF),
+                new UserAccount("staff2", pw, "Lê Minh Khoa (Nhân viên)", "0912345672", "Quầy POS 2 - QNU", Role.STAFF),
+                new UserAccount("staff3", pw, "Phạm Nguyên Minh Tấn (NV)", "0912345673", "Quầy POS 3 - QNU", Role.STAFF),
+                new UserAccount("staff4", pw, "Võ Thu Trang (Nhân viên)", "0912345674", "Quầy POS 4 - QNU", Role.STAFF),
+                new UserAccount("khach1", pw, "Nguyễn An", "0905111221", "45 Nguyễn Huệ, TP. Quy Nhơn", Role.CUSTOMER),
+                new UserAccount("khach2", pw, "Trần Bình", "0905111222", "12 Lê Lợi, TP. Quy Nhơn", Role.CUSTOMER),
+                new UserAccount("khach3", pw, "Lê Chi", "0905111223", "88 Trần Hưng Đạo, TP. Quy Nhơn", Role.CUSTOMER),
+                new UserAccount("khach4", pw, "Phạm Dũng", "0905111224", "102 Phan Bội Châu, BMT", Role.CUSTOMER),
+                new UserAccount("khach5", pw, "Hoàng Em", "0905111225", "19 Lý Thường Kiệt, BMT", Role.CUSTOMER),
+                new UserAccount("khach6", pw, "Đỗ Giang", "0905111226", "55 Hai Bà Trưng, Quy Nhơn", Role.CUSTOMER),
+                new UserAccount("khach7", pw, "Bùi Hải", "0905111227", "77 Ngô Mây, Quy Nhơn", Role.CUSTOMER),
+                new UserAccount("khach8", pw, "Vũ Khánh", "0905111228", "30 Quang Trung, Quy Nhơn", Role.CUSTOMER)
             ));
         }
 
@@ -81,20 +81,23 @@ public class DataInitializer implements CommandLineRunner {
         if (orderRepo.count() == 0) {
             List<Product> all = productRepo.findAll();
             if (all.size() >= 5) {
-                ShopOrder o1 = new ShopOrder("khach1", "Nguyễn An", "ONLINE");
+                ShopOrder o1 = new ShopOrder("khach1", "Nguyễn An", "0905111221",
+                        "45 Nguyễn Huệ, TP. Quy Nhơn", "Giao trước 17h", "ONLINE");
                 o1.addItem(new OrderItem(all.get(0).getId(), all.get(0).getName(), 1, all.get(0).getPrice(),
                         "Cao cấp", "Đỏ", "Chúc mừng sinh nhật vui vẻ!",
                         ShopConfigSingleton.getInstance().calculateWrapFee("Cao cấp")));
                 o1.setStatus(OrderStatus.COMPLETED);
                 orderRepo.save(o1);
 
-                ShopOrder o2 = new ShopOrder("staff1", "Khách vãng lai (POS)", "POS");
+                ShopOrder o2 = new ShopOrder("staff1", "Khách vãng lai (POS)", "0912345671",
+                        "Nhận tại quầy POS 1", "Thanh toán tiền mặt", "POS");
                 o2.addItem(new OrderItem(all.get(4).getId(), all.get(4).getName(), 2, all.get(4).getPrice(),
                         "Cơ bản", "Vàng", "Chúc mừng tốt nghiệp!", BigDecimal.ZERO));
                 o2.setStatus(OrderStatus.PAID);
                 orderRepo.save(o2);
 
-                ShopOrder o3 = new ShopOrder("khach2", "Trần Bình", "ONLINE");
+                ShopOrder o3 = new ShopOrder("khach2", "Trần Bình", "0905111222",
+                        "12 Lê Lợi, TP. Quy Nhơn", "Gọi trước khi giao", "ONLINE");
                 o3.addItem(new OrderItem(all.get(1).getId(), all.get(1).getName(), 1, all.get(1).getPrice(),
                         "Sang trọng", "Hồng Pastel", "Mãi yêu em",
                         ShopConfigSingleton.getInstance().calculateWrapFee("Sang trọng")));
