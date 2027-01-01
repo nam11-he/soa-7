@@ -1,0 +1,11 @@
+services:
+  flower-pos:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flower-pos-app
+    ports:
+      - "${PORT:-8080}:8080"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
