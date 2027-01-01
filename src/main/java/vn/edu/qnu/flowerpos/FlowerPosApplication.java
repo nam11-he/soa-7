@@ -39,11 +39,11 @@ public class FlowerPosApplication {
         System.out.println("    -> H2 Console          : http://localhost:" + port + "/h2-console");
         System.out.println("-----------------------------------------------------------------");
         System.out.println("  TAI KHOAN DEMO:");
-        System.out.println("    -> Quan ly   : admin  / 123  (Role: MANAGER)");
-        System.out.println("    -> Nhan vien : staff1 / 123  (Role: STAFF)");
-        System.out.println("    -> Nhan vien : staff2 / 123  (Role: STAFF)");
+        System.out.println("    -> Quan ly   : admin / 123, manager2 / 123  (Role: MANAGER)");
+        System.out.println("    -> Nhan vien : staff1, staff2, staff3 / 123 (Role: STAFF)");
         System.out.println("-----------------------------------------------------------------");
-        System.out.println("  DU LIEU MAU: 10 san pham (3 SP canh bao sap het <= 5, 1 SP ngung ban)");
+        System.out.println("  DU LIEU MAU: 30 SP (7 SP sap het <= 5, 3 SP ngung ban) + 5 don hang");
+        System.out.println("  TAI LIEU DOC: docs/GIAI_THICH_TOAN_BO_DU_AN.md");
         System.out.println("=================================================================");
         System.out.println();
     }
