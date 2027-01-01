@@ -2,17 +2,13 @@ package vn.edu.qnu.flowerpos.pattern;
 
 import java.math.BigDecimal;
 
-/**
- * SINGLETON PATTERN (Double-Checked Locking, Thread-Safe)
- * Quan ly cau hinh dung chung duy nhat cho toan bo cua hang hoa FlowerPOS.
- */
 public final class ShopConfigSingleton {
 
     private static volatile ShopConfigSingleton instance;
 
     private final String shopName;
     private final String hotline;
-    private final int lowStockThreshold; // Nguong canh bao EX-03
+    private final int lowStockThreshold;
     private final BigDecimal premiumWrapFee;
     private final BigDecimal luxuryWrapFee;
 

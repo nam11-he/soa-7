@@ -2,16 +2,11 @@ package vn.edu.qnu.flowerpos.pattern;
 
 import java.math.BigDecimal;
 
-/**
- * PROTOTYPE PATTERN (Cloneable)
- * Cho phep nhan ban doc lap cau hinh goi qua, mau ruy bang, loi nhan thiep
- * cho tung dong gio hang va don hang ma khong bi ghi de tham chieu.
- */
 public class GiftCustomization implements Cloneable {
 
-    private String wrapStyle;    // Cơ bản | Cao cấp | Sang trọng
-    private String ribbonColor;  // Đỏ | Vàng | Trắng | Hồng Pastel
-    private String cardMessage;  // Lời nhắn ghi thiệp
+    private String wrapStyle;
+    private String ribbonColor;
+    private String cardMessage;
     private BigDecimal extraFee;
 
     public GiftCustomization() {

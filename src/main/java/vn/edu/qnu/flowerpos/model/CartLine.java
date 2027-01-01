@@ -13,7 +13,6 @@ public class CartLine {
     public CartLine(Product product, int quantity, GiftCustomization customization) {
         this.product = product;
         this.quantity = quantity;
-        // Prototype Pattern: luon clone ban doc lap de khong dung chung tham chieu
         this.customization = customization.copy();
     }
 

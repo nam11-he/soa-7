@@ -15,6 +15,9 @@ public class ShopOrder {
 
     private String customerUsername;
     private String customerName;
+    private String customerPhone;
+    private String deliveryAddress;
+    private String deliveryNote;
     private String orderChannel; // ONLINE | POS
 
     @Enumerated(EnumType.STRING)
@@ -28,9 +31,13 @@ public class ShopOrder {
 
     public ShopOrder() {}
 
-    public ShopOrder(String customerUsername, String customerName, String orderChannel) {
+    public ShopOrder(String customerUsername, String customerName, String customerPhone,
+                     String deliveryAddress, String deliveryNote, String orderChannel) {
         this.customerUsername = customerUsername;
         this.customerName = customerName;
+        this.customerPhone = customerPhone;
+        this.deliveryAddress = deliveryAddress;
+        this.deliveryNote = deliveryNote;
         this.orderChannel = orderChannel;
         this.status = OrderStatus.OPEN;
         this.createdAt = LocalDateTime.now();
@@ -51,6 +58,9 @@ public class ShopOrder {
     public Long getId() { return id; }
     public String getCustomerUsername() { return customerUsername; }
     public String getCustomerName() { return customerName; }
+    public String getCustomerPhone() { return customerPhone; }
+    public String getDeliveryAddress() { return deliveryAddress; }
+    public String getDeliveryNote() { return deliveryNote; }
     public String getOrderChannel() { return orderChannel; }
     public OrderStatus getStatus() { return status; }
     public void setStatus(OrderStatus status) { this.status = status; }

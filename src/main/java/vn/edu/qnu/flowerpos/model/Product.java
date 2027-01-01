@@ -13,7 +13,7 @@ public class Product {
     @Column(nullable = false)
     private String name;
 
-    private String occasion; // Sinh nhat, Tot nghiep, Chuc mung, Khai truong, Ky niem, Valentine, Tri an, Moi dip
+    private String occasion;
     private String wrappingStyle;
     private int preparationTimeMinutes;
 
@@ -24,7 +24,7 @@ public class Product {
     private int stockQuantity;
 
     @Column(nullable = false)
-    private boolean active = true; // BR-02: false = ngung kinh doanh
+    private boolean active = true;
 
     public Product() {}
 

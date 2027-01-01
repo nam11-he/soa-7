@@ -19,7 +19,6 @@ public class OrderItem {
     private int quantity;
     private BigDecimal unitPrice;
 
-    // Thuoc tinh tuy bien tu Prototype Pattern (GiftCustomization)
     private String wrapStyle;
     private String ribbonColor;
     private String cardMessage;

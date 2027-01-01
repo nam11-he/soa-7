@@ -16,6 +16,8 @@ public class UserAccount {
     private String password;
 
     private String fullName;
+    private String phone;
+    private String defaultAddress;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -23,10 +25,12 @@ public class UserAccount {
 
     public UserAccount() {}
 
-    public UserAccount(String username, String password, String fullName, Role role) {
+    public UserAccount(String username, String password, String fullName, String phone, String defaultAddress, Role role) {
         this.username = username;
         this.password = password;
         this.fullName = fullName;
+        this.phone = phone;
+        this.defaultAddress = defaultAddress;
         this.role = role;
     }
 
@@ -34,5 +38,7 @@ public class UserAccount {
     public String getUsername() { return username; }
     public String getPassword() { return password; }
     public String getFullName() { return fullName; }
+    public String getPhone() { return phone; }
+    public String getDefaultAddress() { return defaultAddress; }
     public Role getRole() { return role; }
 }
