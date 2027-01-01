@@ -14,12 +14,16 @@
         <a th:href="@{/inventory}" class="active">⚠️ Kho hàng</a>
     </div>
     <div class="nav-user">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleDockTop()">⬆️ Đẩy bảng lên</button>
         <span class="user-pill">👑 <span sec:authentication="name"></span></span>
     </div>
 </nav>
 
 <div class="container">
-    <h2>⚠️ Quản lý tồn kho &amp; Cảnh báo EX-03 (Ngưỡng ≤ <span th:text="${threshold}">5</span>)</h2>
+    <div class="page-header">
+        <h2>⚠️ Quản lý tồn kho &amp; Cảnh báo EX-03 (Ngưỡng ≤ <span th:text="${threshold}">5</span>)</h2>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleDockTop()">⬆️ Đẩy bảng lên</button>
+    </div>
     <p style="color:var(--muted); margin-top:0;">Hiện có <strong style="color:var(--warn);" th:text="${lowStockCount}">0</strong> sản phẩm sắp hết hàng.</p>
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
@@ -63,5 +67,14 @@
         </tbody>
     </table>
 </div>
+<script>
+function toggleDockTop() {
+    document.body.classList.toggle('dock-top');
+    localStorage.setItem('flowerpos_dock_top', document.body.classList.contains('dock-top') ? '1' : '0');
+}
+if (localStorage.getItem('flowerpos_dock_top') === '1') {
+    document.body.classList.add('dock-top');
+}
+</script>
 </body>
 </html>

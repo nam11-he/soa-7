@@ -25,27 +25,27 @@ public class GiftSaleService {
         if (product == null) {
             throw new IllegalArgumentException("Không tìm thấy sản phẩm.");
         }
-        // BR-02: Chan san pham ngung kinh doanh
         if (!product.isActive()) {
-            throw new IllegalStateException("BR-02: Sản phẩm "" + product.getName() + "" đã ngừng kinh doanh.");
+            throw new IllegalStateException("BR-02: Sản phẩm \"" + product.getName() + "\" đã ngừng kinh doanh.");
         }
         if (requestedQty <= 0) {
             throw new IllegalArgumentException("Số lượng phải lớn hơn 0.");
         }
-        // BR-01: Chan vuot ton kho
         if (requestedQty > product.getStockQuantity()) {
-            throw new IllegalStateException("BR-01: Không đủ tồn kho cho "" + product.getName()
-                    + "" (yêu cầu: " + requestedQty + ", còn lại: " + product.getStockQuantity() + ").");
+            throw new IllegalStateException("BR-01: Không đủ tồn kho cho \"" + product.getName()
+                    + "\" (yêu cầu: " + requestedQty + ", còn lại: " + product.getStockQuantity() + ").");
         }
     }
 
     @Transactional
-    public ShopOrder checkout(String username, String customerName, String channel, List<CartLine> cartLines) {
+    public ShopOrder checkout(String username, String customerName, String customerPhone,
+                              String deliveryAddress, String deliveryNote,
+                              String channel, List<CartLine> cartLines) {
         if (cartLines == null || cartLines.isEmpty()) {
             throw new IllegalStateException("Giỏ hàng đang trống.");
         }
 
-        ShopOrder order = new ShopOrder(username, customerName, channel);
+        ShopOrder order = new ShopOrder(username, customerName, customerPhone, deliveryAddress, deliveryNote, channel);
 
         for (CartLine line : cartLines) {
             Product product = productRepository.findById(line.getProduct().getId())
@@ -53,11 +53,9 @@ public class GiftSaleService {
 
             validateCanAdd(product, line.getQuantity());
 
-            // Tru ton kho
             product.setStockQuantity(product.getStockQuantity() - line.getQuantity());
             productRepository.save(product);
 
-            // Prototype Pattern: nhan ban cau hinh goi qua truoc khi luu vao OrderItem
             GiftCustomization cloned = line.getCustomization().copy();
             OrderItem item = new OrderItem(
                     product.getId(),

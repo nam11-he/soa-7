@@ -26,6 +26,9 @@ a { color: inherit; text-decoration: none; }
 .user-pill { background: #f3f4f6; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
 
 .container { max-width: 1200px; margin: 22px auto; padding: 0 18px; }
+.page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.page-header h2 { margin: 0; }
+
 .hero { background: linear-gradient(135deg, #d6336c, #f06595); color: #fff; padding: 26px 28px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; }
 .hero h1 { margin: 0 0 6px; font-size: 26px; }
 .hero p { margin: 0; opacity: 0.92; font-size: 14px; }
@@ -56,7 +59,7 @@ a { color: inherit; text-decoration: none; }
 .badge-warn { background: #fef3c7; color: var(--warn); }
 .badge-off { background: #fee2e2; color: var(--err); }
 
-.btn { background: var(--primary); color: #fff; border: none; padding: 9px 15px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+.btn { background: var(--primary); color: #fff; border: none; padding: 9px 15px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .btn:hover { background: var(--primary-dark); }
 .btn-sm { padding: 6px 11px; font-size: 13px; }
 .btn-light { background: #fff; color: var(--primary); }
@@ -74,5 +77,13 @@ table { width: 100%; border-collapse: collapse; background: var(--surface); bord
 th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
 th { background: #f3f4f6; font-weight: 600; }
 tr.low-stock { background: #fffbeb; }
+.sub-meta { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+/* Che do day bang len (Compact / Dock Top) */
+body.dock-top .topbar,
+body.dock-top .footer { display: none; }
+body.dock-top .navbar { padding: 8px 20px; }
+body.dock-top .container { margin-top: 10px; max-width: 1380px; }
+body.dock-top th, body.dock-top td { padding: 7px 10px; font-size: 13px; }
 
 .footer { text-align: center; padding: 22px; color: var(--muted); font-size: 13px; margin-top: 32px; border-top: 1px solid var(--border); background: var(--surface); }

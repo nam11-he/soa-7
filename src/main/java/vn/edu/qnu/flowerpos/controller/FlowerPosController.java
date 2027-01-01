@@ -12,6 +12,7 @@ import vn.edu.qnu.flowerpos.pattern.GiftCustomization;
 import vn.edu.qnu.flowerpos.pattern.ShopConfigSingleton;
 import vn.edu.qnu.flowerpos.repository.ProductRepository;
 import vn.edu.qnu.flowerpos.repository.ShopOrderRepository;
+import vn.edu.qnu.flowerpos.repository.UserAccountRepository;
 import vn.edu.qnu.flowerpos.service.GiftSaleService;
 
 import java.math.BigDecimal;
@@ -23,12 +24,14 @@ public class FlowerPosController {
 
     private final ProductRepository productRepo;
     private final ShopOrderRepository orderRepo;
+    private final UserAccountRepository userRepo;
     private final GiftSaleService saleService;
 
     public FlowerPosController(ProductRepository productRepo, ShopOrderRepository orderRepo,
-                               GiftSaleService saleService) {
+                               UserAccountRepository userRepo, GiftSaleService saleService) {
         this.productRepo = productRepo;
         this.orderRepo = orderRepo;
+        this.userRepo = userRepo;
         this.saleService = saleService;
     }
 
@@ -87,7 +90,7 @@ public class FlowerPosController {
                     ShopConfigSingleton.getInstance().calculateWrapFee(wrapStyle)
             );
             getCart(session).add(new CartLine(product, quantity, proto));
-            ra.addFlashAttribute("successMessage", "Đã thêm "" + product.getName() + "" vào giỏ hàng.");
+            ra.addFlashAttribute("successMessage", "Đã thêm \"" + product.getName() + "\" vào giỏ hàng.");
         } catch (Exception e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
@@ -95,11 +98,13 @@ public class FlowerPosController {
     }
 
     @GetMapping("/cart")
-    public String viewCart(HttpSession session, Model model) {
+    public String viewCart(Authentication auth, HttpSession session, Model model) {
         List<CartLine> cart = getCart(session);
         BigDecimal total = cart.stream().map(CartLine::getLineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        UserAccount currentUser = auth != null ? userRepo.findByUsername(auth.getName()).orElse(null) : null;
         model.addAttribute("cartLines", cart);
         model.addAttribute("cartTotal", total);
+        model.addAttribute("currentUser", currentUser);
         return "cart/view";
     }
 
@@ -131,12 +136,26 @@ public class FlowerPosController {
 
     @PostMapping("/cart/checkout")
     public String checkout(@RequestParam(defaultValue = "") String customerName,
+                           @RequestParam(defaultValue = "") String customerPhone,
+                           @RequestParam(defaultValue = "") String deliveryAddress,
+                           @RequestParam(defaultValue = "") String deliveryNote,
                            Authentication auth, HttpSession session, RedirectAttributes ra) {
         try {
             boolean isStaff = auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_STAFF"));
             String channel = isStaff ? "POS" : "ONLINE";
-            String name = customerName.isBlank() ? auth.getName() : customerName.trim();
-            ShopOrder order = saleService.checkout(auth.getName(), name, channel, getCart(session));
+            UserAccount user = userRepo.findByUsername(auth.getName()).orElse(null);
+
+            String finalName = !customerName.isBlank() ? customerName.trim()
+                    : (user != null && user.getFullName() != null ? user.getFullName() : auth.getName());
+            String finalPhone = !customerPhone.isBlank() ? customerPhone.trim()
+                    : (user != null && user.getPhone() != null ? user.getPhone() : "Chưa cung cấp");
+            String finalAddress = !deliveryAddress.isBlank() ? deliveryAddress.trim()
+                    : (user != null && user.getDefaultAddress() != null ? user.getDefaultAddress() : "Nhận tại quầy");
+
+            ShopOrder order = saleService.checkout(
+                    auth.getName(), finalName, finalPhone, finalAddress, deliveryNote.trim(),
+                    channel, getCart(session)
+            );
             getCart(session).clear();
             ra.addFlashAttribute("successMessage", "Đặt hàng thành công! Mã đơn #" + order.getId() + " (" + channel + ").");
             return "redirect:/orders";
@@ -187,7 +206,7 @@ public class FlowerPosController {
     public String restock(@PathVariable Long id, @RequestParam int amount, RedirectAttributes ra) {
         try {
             Product p = saleService.restock(id, amount);
-            ra.addFlashAttribute("successMessage", "Đã nhập thêm +" + amount + " cho "" + p.getName() + "".");
+            ra.addFlashAttribute("successMessage", "Đã nhập thêm +" + amount + " cho \"" + p.getName() + "\".");
         } catch (Exception e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
@@ -198,7 +217,7 @@ public class FlowerPosController {
     public String toggleActive(@PathVariable Long id, RedirectAttributes ra) {
         try {
             Product p = saleService.toggleActive(id);
-            ra.addFlashAttribute("successMessage", "Đã chuyển trạng thái "" + p.getName() + "" sang " + (p.isActive() ? "Đang bán" : "Ngừng bán (BR-02)"));
+            ra.addFlashAttribute("successMessage", "Đã chuyển trạng thái \"" + p.getName() + "\" sang " + (p.isActive() ? "Đang bán" : "Ngừng bán (BR-02)"));
         } catch (Exception e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }

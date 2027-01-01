@@ -20,6 +20,7 @@
         <a th:href="@{/inventory}" sec:authorize="hasRole('MANAGER')">⚠️ Kho hàng</a>
     </div>
     <div class="nav-user">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleDockTop()">⬆️ Đẩy bảng lên</button>
         <a th:href="@{/login}" sec:authorize="isAnonymous()" class="btn btn-sm">Đăng nhập</a>
         <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" style="display:flex; align-items:center; gap:8px; margin:0;">
             <span class="user-pill">👤 <span sec:authentication="name"></span></span>
@@ -108,5 +109,14 @@
 <div class="footer">
     <strong>FlowerPOS · Đề tài 12: Quản lý cửa hàng hoa và quà tặng</strong> — Nhóm 3 (Trần Văn Nam, Phạm Quang Tùng, Phạm Nguyên Minh Tấn)
 </div>
+<script>
+function toggleDockTop() {
+    document.body.classList.toggle('dock-top');
+    localStorage.setItem('flowerpos_dock_top', document.body.classList.contains('dock-top') ? '1' : '0');
+}
+if (localStorage.getItem('flowerpos_dock_top') === '1') {
+    document.body.classList.add('dock-top');
+}
+</script>
 </body>
 </html>

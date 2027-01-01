@@ -14,12 +14,15 @@
         <a th:href="@{/orders}">📦 Đơn hàng</a>
     </div>
     <div class="nav-user">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleDockTop()">⬆️ Đẩy bảng lên</button>
         <span class="user-pill">👤 <span sec:authentication="name"></span></span>
     </div>
 </nav>
 
 <div class="container">
-    <h2>🛒 Giỏ hàng &amp; Tùy biến quà tặng (Prototype Pattern)</h2>
+    <div class="page-header">
+        <h2>🛒 Giỏ hàng &amp; Tùy biến quà tặng (Prototype Pattern)</h2>
+    </div>
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
@@ -74,16 +77,28 @@
             </tbody>
         </table>
 
-        <div class="card" style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
-            <div style="font-size:18px;">
+        <div class="card" style="margin-top:18px;">
+            <div style="font-size:18px; margin-bottom:12px;">
                 Tổng cộng: <strong style="color:var(--primary);" th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</strong>
             </div>
-            <form th:action="@{/cart/checkout}" method="post" style="display:flex; gap:10px; align-items:center;">
-                <input type="text" name="customerName" placeholder="Tên người nhận / khách hàng">
+            <form th:action="@{/cart/checkout}" method="post" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; align-items:center;">
+                <input type="text" name="customerName" th:value="${currentUser != null ? currentUser.fullName : ''}" placeholder="Họ tên người nhận">
+                <input type="text" name="customerPhone" th:value="${currentUser != null ? currentUser.phone : ''}" placeholder="Số điện thoại nhận hoa">
+                <input type="text" name="deliveryAddress" th:value="${currentUser != null ? currentUser.defaultAddress : ''}" placeholder="Địa chỉ giao hoa">
+                <input type="text" name="deliveryNote" placeholder="Ghi chú giao hàng / khung giờ">
                 <button type="submit" class="btn">Xác nhận đặt hàng</button>
             </form>
         </div>
     </div>
 </div>
+<script>
+function toggleDockTop() {
+    document.body.classList.toggle('dock-top');
+    localStorage.setItem('flowerpos_dock_top', document.body.classList.contains('dock-top') ? '1' : '0');
+}
+if (localStorage.getItem('flowerpos_dock_top') === '1') {
+    document.body.classList.add('dock-top');
+}
+</script>
 </body>
 </html>

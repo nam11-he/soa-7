@@ -15,12 +15,16 @@
         <a th:href="@{/inventory}" sec:authorize="hasRole('MANAGER')">⚠️ Kho hàng</a>
     </div>
     <div class="nav-user">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleDockTop()">⬆️ Đẩy bảng lên</button>
         <span class="user-pill">👤 <span sec:authentication="name"></span></span>
     </div>
 </nav>
 
 <div class="container">
-    <h2>📦 Danh sách đơn hàng</h2>
+    <div class="page-header">
+        <h2>📦 Danh sách đơn hàng</h2>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleDockTop()">⬆️ Đẩy bảng lên</button>
+    </div>
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
@@ -28,7 +32,7 @@
         <thead>
             <tr>
                 <th>Mã</th>
-                <th>Khách hàng</th>
+                <th>Thông tin khách &amp; giao hàng</th>
                 <th>Kênh</th>
                 <th>Chi tiết tùy biến</th>
                 <th>Tổng tiền</th>
@@ -39,7 +43,14 @@
         <tbody>
             <tr th:each="o : ${orders}">
                 <td><strong th:text="'#' + ${o.id}">#1</strong></td>
-                <td th:text="${o.customerName}"></td>
+                <td>
+                    <strong th:text="${o.customerName}"></strong>
+                    <div class="sub-meta">
+                        📞 <span th:text="${o.customerPhone != null ? o.customerPhone : 'Chưa rõ'}"></span><br>
+                        📍 <span th:text="${o.deliveryAddress != null ? o.deliveryAddress : 'Nhận tại quầy'}"></span>
+                        <span th:if="${o.deliveryNote != null and !o.deliveryNote.isBlank()}"><br>📝 <span th:text="${o.deliveryNote}"></span></span>
+                    </div>
+                </td>
                 <td><span class="badge badge-ok" th:text="${o.orderChannel}">ONLINE</span></td>
                 <td>
                     <div th:each="it : ${o.items}" style="font-size:13px; margin-bottom:4px;">
@@ -65,5 +76,14 @@
         </tbody>
     </table>
 </div>
+<script>
+function toggleDockTop() {
+    document.body.classList.toggle('dock-top');
+    localStorage.setItem('flowerpos_dock_top', document.body.classList.contains('dock-top') ? '1' : '0');
+}
+if (localStorage.getItem('flowerpos_dock_top') === '1') {
+    document.body.classList.add('dock-top');
+}
+</script>
 </body>
 </html>
