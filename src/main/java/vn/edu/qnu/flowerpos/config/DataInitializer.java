@@ -1,152 +1,110 @@
 package vn.edu.qnu.flowerpos.config;
 
-import org.javamoney.moneta.Money;
-import org.salespointframework.inventory.UniqueInventory;
-import org.salespointframework.inventory.UniqueInventoryItem;
-import org.salespointframework.order.Cart;
-import org.salespointframework.order.OrderManagement;
-import org.salespointframework.payment.Cash;
-import org.salespointframework.quantity.Quantity;
-import org.salespointframework.useraccount.Password;
-import org.salespointframework.useraccount.Role;
-import org.salespointframework.useraccount.UserAccount;
-import org.salespointframework.useraccount.UserAccountManagement;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import vn.edu.qnu.flowerpos.model.GiftCustomization;
-import vn.edu.qnu.flowerpos.model.GiftOrder;
-import vn.edu.qnu.flowerpos.model.GiftProduct;
-import vn.edu.qnu.flowerpos.repository.GiftCatalog;
+import vn.edu.qnu.flowerpos.model.*;
+import vn.edu.qnu.flowerpos.pattern.ShopConfigSingleton;
+import vn.edu.qnu.flowerpos.repository.*;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
 @Component
-public class DataInitializer implements org.salespointframework.core.DataInitializer {
+public class DataInitializer implements CommandLineRunner {
 
-    private final UserAccountManagement userAccountManagement;
-    private final GiftCatalog giftCatalog;
-    private final UniqueInventory<UniqueInventoryItem> inventory;
-    private final OrderManagement<GiftOrder> orderManagement;
+    private final UserAccountRepository userRepo;
+    private final ProductRepository productRepo;
+    private final ShopOrderRepository orderRepo;
+    private final PasswordEncoder passwordEncoder;
 
-    public DataInitializer(UserAccountManagement userAccountManagement,
-                           GiftCatalog giftCatalog,
-                           UniqueInventory<UniqueInventoryItem> inventory,
-                           OrderManagement<GiftOrder> orderManagement) {
-        this.userAccountManagement = userAccountManagement;
-        this.giftCatalog = giftCatalog;
-        this.inventory = inventory;
-        this.orderManagement = orderManagement;
+    public DataInitializer(UserAccountRepository userRepo, ProductRepository productRepo,
+                           ShopOrderRepository orderRepo, PasswordEncoder passwordEncoder) {
+        this.userRepo = userRepo;
+        this.productRepo = productRepo;
+        this.orderRepo = orderRepo;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
-    public void initialize() {
-        // 1. 5 Tai khoan demo (2 MANAGER, 3 STAFF)
-        UserAccount admin = createAccountIfMissing("admin", "123", "MANAGER");
-        createAccountIfMissing("manager2", "123", "MANAGER");
-        UserAccount staff1 = createAccountIfMissing("staff1", "123", "STAFF");
-        UserAccount staff2 = createAccountIfMissing("staff2", "123", "STAFF");
-        createAccountIfMissing("staff3", "123", "STAFF");
+    public void run(String... args) {
+        if (userRepo.count() == 0) {
+            String pw = passwordEncoder.encode("123");
+            userRepo.saveAll(List.of(
+                new UserAccount("admin", pw, "Trần Văn Nam (Quản lý)", Role.MANAGER),
+                new UserAccount("manager2", pw, "Phạm Quang Tùng (Quản lý)", Role.MANAGER),
+                new UserAccount("staff1", pw, "Nguyễn Thị Hoa (Nhân viên)", Role.STAFF),
+                new UserAccount("staff2", pw, "Lê Minh Khoa (Nhân viên)", Role.STAFF),
+                new UserAccount("staff3", pw, "Phạm Nguyên Minh Tấn (NV)", Role.STAFF),
+                new UserAccount("staff4", pw, "Võ Thu Trang (Nhân viên)", Role.STAFF),
+                new UserAccount("khach1", pw, "Nguyễn An", Role.CUSTOMER),
+                new UserAccount("khach2", pw, "Trần Bình", Role.CUSTOMER),
+                new UserAccount("khach3", pw, "Lê Chi", Role.CUSTOMER),
+                new UserAccount("khach4", pw, "Phạm Dũng", Role.CUSTOMER),
+                new UserAccount("khach5", pw, "Hoàng Em", Role.CUSTOMER),
+                new UserAccount("khach6", pw, "Đỗ Giang", Role.CUSTOMER),
+                new UserAccount("khach7", pw, "Bùi Hải", Role.CUSTOMER),
+                new UserAccount("khach8", pw, "Vũ Khánh", Role.CUSTOMER)
+            ));
+        }
 
-        // 2. 30 san pham hoa & qua tang da dang
-        if (giftCatalog.findAll().isEmpty()) {
-            record Seed(String name, long priceVnd, String occasion, String wrapping, int prepMin, int stock, boolean active) {}
-
-            List<Seed> seeds = List.of(
-                // Hoa sinh nhat
-                new Seed("Bo Hong Do 12 Bong", 350000, "Sinh nhat", "Giay kraft cao cap", 20, 15, true),
-                new Seed("Bo Hong Pastel 20 Bong", 520000, "Sinh nhat", "Giay lua hong", 25, 10, true),
-                new Seed("Bo Baby Trang Tinh Khoi", 220000, "Sinh nhat", "Giay den sang trong", 15, 9, true),
-                new Seed("Bo Baby Xanh Duong", 240000, "Sinh nhat", "Giay trang sua", 15, 4, true),       // EX-03
-                new Seed("Hop Hoa Hong Sáp Thom", 390000, "Sinh nhat", "Hop tim co nap kinh", 10, 14, true),
-                new Seed("Gio Hoa Cam Tu Cau Xanh", 620000, "Sinh nhat", "Gio may dan no lua", 30, 3, true), // EX-03
-
-                // Hoa tot nghiep & chuc mung
-                new Seed("Bo Huong Duong Rang Ro", 280000, "Tot nghiep", "Giay lua vang", 15, 22, true),
-                new Seed("Bo Huong Duong 5 Bong Kem Gau", 360000, "Tot nghiep", "Giay kraft nau", 20, 16, true),
-                new Seed("Bo Hoa Dong Tien Nhieu Mau", 260000, "Chuc mung", "Giay bong mo", 15, 12, true),
-                new Seed( "Ke Hoa Khai Truong 2 Tang", 1450000, "Khai truong", "Ke go + ruy bang do", 60, 2, true), // EX-03
-                new Seed("Gio Hoa Lan Ho Diep 5 Canh", 950000, "Khai truong", "Chau su trang", 45, 3, true),         // EX-03
-                new Seed("Chau Lan Ho Diep Mini De Ban", 450000, "Khai truong", "Chau gom nhat", 20, 8, true),
-
-                // Hoa ky niem & tinh yeu
-                new Seed("Bo Tulip Pastel Han Quoc", 480000, "Ky niem", "Giay bong mo", 25, 4, true),          // EX-03
-                new Seed("Bo Tulip Do 10 Bong", 550000, "Valentine", "Giay den han quoc", 25, 6, true),
-                new Seed("Bo Hong Ecuador 9 Bong", 890000, "Valentine", "Giay nhung do", 30, 5, true),         // EX-03
-                new Seed("Hop Hoa Mix Rose & Eustoma", 590000, "Ky niem", "Hop vuong kem no", 25, 7, true),
-                new Seed("Bo Hoa Oai Huong Kho (Lavender)", 310000, "Ky niem", "Giay bao co dien", 10, 11, true),
-
-                // Qua tang kem hoa
-                new Seed("Hop Qua Nen Thom & Hoa Kho", 320000, "Sinh nhat", "Hop cung no lua", 15, 12, true),
-                new Seed("Set Qua Tra Hoa Cuc & Mat Ong", 420000, "Tri an", "Hop go moc", 20, 2, true),        // EX-03
-                new Seed("Gau Bong Mini Kem No", 150000, "Valentine", "Tui kinh trong suot", 10, 18, true),
-                new Seed("Gau Bong Tot Nghiep 30cm", 190000, "Tot nghiep", "Tui qua quai xach", 5, 25, true),
-                new Seed("Socola Truffle Hop 16 Vien", 270000, "Valentine", "Hop nhung do", 5, 20, true),
-                new Seed("Binh Hoa Thuy Tinh Bac Au", 210000, "Tri an", "Hop xop chong soc", 10, 15, true),
-                new Seed("Tinh Dau Khuech Tan Huong Hoa Hong", 290000, "Tri an", "Hop giay kraft", 5, 9, true),
-
-                // Phu kien & thiep
-                new Seed("Thiep Chuc Mung Handmade", 35000, "Moi dip", "Phong bi kraft", 5, 50, true),
-                new Seed("Thiep Ep Kim Cao Cap", 55000, "Ky niem", "Phong bi do do", 5, 40, true),
-                new Seed("Den LED Trang Tri Bo Hoa", 25000, "Moi dip", "Tui zip mini", 2, 60, true),
-
-                // San pham ngung kinh doanh (test BR-02)
-                new Seed("Bo Hoa Tet Phat Tai (Ngung ban)", 500000, "Tet", "Gio may dan", 30, 0, false),
-                new Seed("Set Qua Trung Thu Co Dien (Ngung ban)", 650000, "Trung thu", "Hop giay cung", 20, 0, false),
-                new Seed("Bo Hoa Dao Dong 2025 (Ngung ban)", 430000, "Tet", "Giay do", 25, 0, false)
+        if (productRepo.count() == 0) {
+            List<Product> products = List.of(
+                new Product("Bó Hồng Đỏ Ecuador", "Sinh nhat", "Cao cấp", 25, bd(450000), 12, true),
+                new Product("Hộp Hoa Tulip Hồng", "Sinh nhat", "Sang trọng", 35, bd(680000), 4, true),
+                new Product("Bó Baby Trắng Tinh Khôi", "Sinh nhat", "Cơ bản", 15, bd(290000), 20, true),
+                new Product("Giỏ Hoa Cẩm Tú Cầu Xanh", "Sinh nhat", "Cao cấp", 30, bd(520000), 3, true),
+                new Product("Bó Hướng Dương Rạng Rỡ", "Tot nghiep", "Cơ bản", 20, bd(320000), 18, true),
+                new Product("Bó Hướng Dương Kèm Gấu", "Tot nghiep", "Cao cấp", 25, bd(420000), 5, true),
+                new Product("Hoa Cúc Tana Tốt Nghiệp", "Tot nghiep", "Cơ bản", 15, bd(260000), 14, true),
+                new Product("Kệ Hoa Khai Trương 2 Tầng", "Khai truong", "Sang trọng", 60, bd(1450000), 6, true),
+                new Product("Lẵng Hoa Đồng Tiền Phát Tài", "Khai truong", "Cao cấp", 40, bd(850000), 3, true),
+                new Product("Kệ Hoa Lan Hồ Điệp Vàng", "Khai truong", "Sang trọng", 55, bd(1850000), 8, true),
+                new Product("Giỏ Hoa Chúc Mừng Thăng Chức", "Chuc mung", "Cao cấp", 30, bd(590000), 15, true),
+                new Product("Bình Hoa Ly Vàng Sang Trọng", "Chuc mung", "Sang trọng", 35, bd(740000), 10, true),
+                new Product("Bó Hoa Cẩm Chướng Pastel", "Chuc mung", "Cơ bản", 20, bd(310000), 22, true),
+                new Product("Bó 99 Hồng Nhung Vĩnh Cửu", "Valentine", "Sang trọng", 50, bd(1650000), 2, true),
+                new Product("Hộp Trái Tim Hồng Đỏ", "Valentine", "Cao cấp", 30, bd(790000), 9, true),
+                new Product("Bó Hồng Kem Kèm Socola", "Valentine", "Cao cấp", 25, bd(650000), 11, true),
+                new Product("Giỏ Lan Mokara Kỷ Niệm", "Ky niem", "Cao cấp", 35, bd(620000), 13, true),
+                new Product("Bó Mẫu Đơn Hồng Cao Cấp", "Ky niem", "Sang trọng", 40, bd(980000), 4, true),
+                new Product("Hộp Quà Hoa Sáp & Nến Thơm", "Tri an", "Cao cấp", 20, bd(380000), 16, true),
+                new Product("Chậu Lan Hồ Điệp Mini", "Tri an", "Cơ bản", 15, bd(450000), 7, true),
+                new Product("Thiệp Chúc Mừng Thủ Công", "Moi dip", "Cơ bản", 5, bd(35000), 50, true),
+                new Product("Gấu Bông Teddy Mini", "Moi dip", "Cơ bản", 5, bd(120000), 25, true),
+                new Product("Bó Hoa Mùa Xuân (Ngừng bán)", "Moi dip", "Cơ bản", 20, bd(250000), 0, false),
+                new Product("Giỏ Hoa Tết Cũ (Ngừng bán)", "Tet", "Cao cấp", 30, bd(550000), 2, false)
             );
+            productRepo.saveAll(products);
+        }
 
-            List<GiftProduct> savedProducts = new ArrayList<>();
-            for (Seed seed : seeds) {
-                GiftProduct p = new GiftProduct(
-                    seed.name(),
-                    Money.of(seed.priceVnd(), "EUR"),
-                    seed.occasion(),
-                    seed.wrapping(),
-                    seed.prepMin()
-                );
-                p.setActive(seed.active());
-                GiftProduct saved = giftCatalog.save(p);
-                inventory.save(new UniqueInventoryItem(saved, Quantity.of(seed.stock())));
-                savedProducts.add(saved);
+        if (orderRepo.count() == 0) {
+            List<Product> all = productRepo.findAll();
+            if (all.size() >= 5) {
+                ShopOrder o1 = new ShopOrder("khach1", "Nguyễn An", "ONLINE");
+                o1.addItem(new OrderItem(all.get(0).getId(), all.get(0).getName(), 1, all.get(0).getPrice(),
+                        "Cao cấp", "Đỏ", "Chúc mừng sinh nhật vui vẻ!",
+                        ShopConfigSingleton.getInstance().calculateWrapFee("Cao cấp")));
+                o1.setStatus(OrderStatus.COMPLETED);
+                orderRepo.save(o1);
+
+                ShopOrder o2 = new ShopOrder("staff1", "Khách vãng lai (POS)", "POS");
+                o2.addItem(new OrderItem(all.get(4).getId(), all.get(4).getName(), 2, all.get(4).getPrice(),
+                        "Cơ bản", "Vàng", "Chúc mừng tốt nghiệp!", BigDecimal.ZERO));
+                o2.setStatus(OrderStatus.PAID);
+                orderRepo.save(o2);
+
+                ShopOrder o3 = new ShopOrder("khach2", "Trần Bình", "ONLINE");
+                o3.addItem(new OrderItem(all.get(1).getId(), all.get(1).getName(), 1, all.get(1).getPrice(),
+                        "Sang trọng", "Hồng Pastel", "Mãi yêu em",
+                        ShopConfigSingleton.getInstance().calculateWrapFee("Sang trọng")));
+                o3.setStatus(OrderStatus.OPEN);
+                orderRepo.save(o3);
             }
-
-            // 3. Tao san 5 don hang mau de trang /orders co du lieu ngay
-            createSampleOrder(admin, savedProducts.get(0), 1, savedProducts.get(24), 1,
-                "Sinh nhat", "Cao cap", "Chuc mung sinh nhat tuoi moi that ruc ro!", new BigDecimal("25000"));
-            createSampleOrder(staff1, savedProducts.get(6), 2, savedProducts.get(20), 1,
-                "Tot nghiep", "Co ban", "Chuc mung ban tan cu nhan nhe!", BigDecimal.ZERO);
-            createSampleOrder(staff2, savedProducts.get(10), 1, savedProducts.get(25), 1,
-                "Khai truong", "Cao cap", "Khai truong hong phat, van su hanh thong!", new BigDecimal("25000"));
-            createSampleOrder(staff1, savedProducts.get(17), 1, savedProducts.get(24), 2,
-                "Sinh nhat", "Co ban", "Gui tang ban mot chut huong thom de chiu.", BigDecimal.ZERO);
-            createSampleOrder(admin, savedProducts.get(13), 1, savedProducts.get(21), 1,
-                "Valentine", "Cao cap", "Happy Valentine's Day!", new BigDecimal("25000"));
         }
     }
 
-    private UserAccount createAccountIfMissing(String username, String password, String role) {
-        return userAccountManagement.findByUsername(username)
-            .orElseGet(() -> userAccountManagement.create(
-                username,
-                Password.UnencryptedPassword.of(password),
-                Role.of(role)
-            ));
-    }
-
-    private void createSampleOrder(UserAccount user,
-                                   GiftProduct p1, int q1,
-                                   GiftProduct p2, int q2,
-                                   String occasion, String wrap, String msg, BigDecimal fee) {
-        Cart cart = new Cart();
-        cart.addOrUpdateItem(p1, Quantity.of(q1));
-        cart.addOrUpdateItem(p2, Quantity.of(q2));
-
-        GiftCustomization custom = new GiftCustomization(occasion, wrap, msg, fee);
-        GiftOrder order = new GiftOrder(user.getId(), Cash.CASH, custom);
-        cart.addItemsTo(order);
-        orderManagement.payOrder(order);
-        orderManagement.completeOrder(order);
-        cart.clear();
+    private BigDecimal bd(long val) {
+        return BigDecimal.valueOf(val);
     }
 }
