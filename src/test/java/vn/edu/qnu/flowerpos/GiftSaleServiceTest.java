@@ -64,7 +64,7 @@ class GiftSaleServiceTest {
         UniqueInventory<UniqueInventoryItem> inventory = mock(UniqueInventory.class);
         UserAccount user = mock(UserAccount.class);
 
-        GiftProduct inactive = new GiftProduct("Hoa Tet", Money.of(300000, "VND"), "Tet", "Gio", 30);
+        GiftProduct inactive = new GiftProduct("Hoa Tet", Money.of(300000, "EUR"), "Tet", "Gio", 30);
         inactive.setActive(false);
 
         Cart cart = new Cart();
@@ -83,7 +83,7 @@ class GiftSaleServiceTest {
         UniqueInventory<UniqueInventoryItem> inventory = mock(UniqueInventory.class);
         UserAccount user = mock(UserAccount.class);
 
-        GiftProduct product = new GiftProduct("Lan Ho Diep", Money.of(950000, "VND"), "Khai truong", "Chau", 45);
+        GiftProduct product = new GiftProduct("Lan Ho Diep", Money.of(950000, "EUR"), "Khai truong", "Chau", 45);
         when(inventory.findByProduct(product)).thenReturn(Optional.of(new UniqueInventoryItem(product, Quantity.of(2))));
 
         Cart cart = new Cart();
@@ -104,7 +104,7 @@ class GiftSaleServiceTest {
         UserAccount user = mock(UserAccount.class);
         when(user.getId()).thenReturn(mock(UserAccount.UserAccountIdentifier.class));
 
-        GiftProduct product = new GiftProduct("Bo Hong Do", Money.of(350000, "VND"), "Sinh nhat", "Kraft", 20);
+        GiftProduct product = new GiftProduct("Bo Hong Do", Money.of(350000, "EUR"), "Sinh nhat", "Kraft", 20);
         when(inventory.findByProduct(product)).thenReturn(Optional.of(new UniqueInventoryItem(product, Quantity.of(10))));
 
         Cart cart = new Cart();
