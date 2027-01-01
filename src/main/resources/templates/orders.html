@@ -2,8 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lịch sử đơn hàng - FlowerPOS</title>
+    <title>Đơn hàng - FlowerPOS</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -11,7 +10,7 @@
     <a th:href="@{/catalog}" class="nav-brand">🌸 <span th:text="${shopName}">Tiệm Hoa QNU</span></a>
     <div class="nav-links">
         <a th:href="@{/catalog}">Cửa hàng</a>
-        <a th:href="@{/cart}">🛒 Giỏ hàng</a>
+        <a th:href="@{/cart}" sec:authorize="hasAnyRole('CUSTOMER','STAFF')">🛒 Giỏ hàng / POS</a>
         <a th:href="@{/orders}" class="active">📦 Đơn hàng</a>
         <a th:href="@{/inventory}" sec:authorize="hasRole('MANAGER')">⚠️ Kho hàng</a>
     </div>
@@ -21,41 +20,50 @@
 </nav>
 
 <div class="container">
+    <h2>📦 Danh sách đơn hàng</h2>
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-label">Đơn hàng đã hoàn tất</div>
-            <div class="stat-value" th:text="${orders.size()}">5</div>
-        </div>
-    </div>
-
-    <div class="card">
-        <h2>Lịch sử đơn hàng (COMPLETED)</h2>
-        <div th:if="${orders.isEmpty()}" style="text-align:center; padding:32px; color:var(--muted);">
-            Chưa có đơn hàng nào.
-        </div>
-        <table th:unless="${orders.isEmpty()}">
-            <thead>
-                <tr>
-                    <th>Mã đơn</th>
-                    <th>Dịp tặng</th>
-                    <th>Kiểu gói</th>
-                    <th>Lời nhắn trên thiệp</th>
-                    <th style="text-align:right;">Tổng tiền</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="o : ${orders}">
-                    <td><code style="font-size:12px;" th:text="${#strings.abbreviate(o.id.toString(), 14)}"></code></td>
-                    <td><span class="badge badge-ok" th:text="${o.targetOccasion}"></span></td>
-                    <td th:text="${o.requestedWrapping}"></td>
-                    <td style="font-style:italic; color:var(--muted);" th:text="${o.giftMessage}"></td>
-                    <td style="text-align:right; font-weight:700; color:var(--primary);" th:text="${#numbers.formatDecimal(o.total.number, 0, 'COMMA', 0, 'POINT')} + ' €'"></td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Khách hàng</th>
+                <th>Kênh</th>
+                <th>Chi tiết tùy biến</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th sec:authorize="hasAnyRole('STAFF','MANAGER')">Cập nhật</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="o : ${orders}">
+                <td><strong th:text="'#' + ${o.id}">#1</strong></td>
+                <td th:text="${o.customerName}"></td>
+                <td><span class="badge badge-ok" th:text="${o.orderChannel}">ONLINE</span></td>
+                <td>
+                    <div th:each="it : ${o.items}" style="font-size:13px; margin-bottom:4px;">
+                        <strong th:text="${it.productName}"></strong> ×<span th:text="${it.quantity}"></span>
+                        (<span th:text="${it.wrapStyle}"></span>, ruy băng <span th:text="${it.ribbonColor}"></span>)
+                        <span th:if="${it.cardMessage != null and !it.cardMessage.isBlank()}" th:text="' — Thiệp: &quot;' + ${it.cardMessage} + '&quot;'"></span>
+                    </div>
+                </td>
+                <td><strong th:text="${#numbers.formatDecimal(o.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong></td>
+                <td><span class="badge badge-warn" th:text="${o.status}">OPEN</span></td>
+                <td sec:authorize="hasAnyRole('STAFF','MANAGER')">
+                    <form th:action="@{'/orders/' + ${o.id} + '/status'}" method="post" style="display:flex; gap:6px;">
+                        <select name="status">
+                            <option value="OPEN" th:selected="${o.status.name() == 'OPEN'}">OPEN</option>
+                            <option value="PAID" th:selected="${o.status.name() == 'PAID'}">PAID</option>
+                            <option value="COMPLETED" th:selected="${o.status.name() == 'COMPLETED'}">COMPLETED</option>
+                            <option value="CANCELLED" th:selected="${o.status.name() == 'CANCELLED'}">CANCELLED</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm">Lưu</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
 </div>
 </body>
 </html>

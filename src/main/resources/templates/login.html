@@ -2,44 +2,36 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập - FlowerPOS</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<nav class="navbar">
-    <a th:href="@{/catalog}" class="nav-brand">🌸 FlowerPOS</a>
-    <div class="nav-links">
-        <a th:href="@{/catalog}">← Quay lại cửa hàng</a>
-    </div>
-</nav>
-
-<div class="login-wrapper">
-    <div class="login-card">
-        <div style="text-align:center; margin-bottom:24px;">
-            <div style="font-size:44px; margin-bottom:8px;">🌸</div>
-            <h2 style="margin:0; font-size:24px;">Đăng nhập hệ thống</h2>
-            <p style="margin:6px 0 0 0; color:var(--muted); font-size:14px;">Quản lý cửa hàng hoa &amp; quà tặng</p>
-        </div>
+<div class="container" style="max-width:440px; margin-top:70px;">
+    <div class="card">
+        <h2 style="margin:0 0 6px; color:var(--primary); text-align:center;">🌸 FlowerPOS - Đề tài 12</h2>
+        <p style="margin:0 0 18px; text-align:center; color:var(--muted); font-size:14px;" th:text="${shopName}"></p>
 
         <div th:if="${param.error}" class="alert alert-error">Sai tài khoản hoặc mật khẩu!</div>
+        <div th:if="${param.logout}" class="alert alert-success">Đã đăng xuất thành công.</div>
 
-        <form th:action="@{/login}" method="post">
-            <div class="form-row">
-                <label>Tài khoản</label>
-                <input type="text" name="username" placeholder="Nhập tên đăng nhập" required autofocus>
-            </div>
-            <div class="form-row">
-                <label>Mật khẩu</label>
-                <input type="password" name="password" placeholder="Nhập mật khẩu" required>
-            </div>
-            <button type="submit" class="btn btn-block" style="padding:12px; font-size:15px;">Đăng nhập</button>
+        <form th:action="@{/login}" method="post" style="display:flex; flex-direction:column; gap:12px;">
+            <label>Tên đăng nhập
+                <input type="text" name="username" required placeholder="admin / staff1 / khach1" style="width:100%; margin-top:4px;">
+            </label>
+            <label>Mật khẩu
+                <input type="password" name="password" required placeholder="123" style="width:100%; margin-top:4px;">
+            </label>
+            <button type="submit" class="btn btn-block" style="margin-top:6px;">Đăng nhập</button>
         </form>
 
-        <div class="demo-box">
-            <strong style="color:var(--text);">Tài khoản demo có sẵn:</strong><br>
-            • Quản lý (MANAGER): <code>admin / 123</code>, <code>manager2 / 123</code><br>
-            • Nhân viên (STAFF): <code>staff1 / 123</code>, <code>staff2 / 123</code>, <code>staff3 / 123</code>
+        <div style="margin-top:18px; font-size:13px; color:var(--muted); background:#f9fafb; padding:12px; border-radius:8px;">
+            <strong>Tài khoản demo (Mật khẩu: <code>123</code>):</strong><br>
+            • Quản lý (MANAGER): <code>admin</code>, <code>manager2</code><br>
+            • Nhân viên (STAFF): <code>staff1</code> .. <code>staff4</code><br>
+            • Khách hàng (CUSTOMER): <code>khach1</code> .. <code>khach8</code>
+        </div>
+        <div style="text-align:center; margin-top:14px;">
+            <a th:href="@{/catalog}" style="color:var(--primary); font-size:14px;">← Quay lại cửa hàng</a>
         </div>
     </div>
 </div>

@@ -2,22 +2,26 @@
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Danh mục hoa &amp; quà tặng - FlowerPOS</title>
+    <title>Cửa hàng hoa &amp; quà tặng - FlowerPOS</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<div class="topbar">
+    <span>🌸 Đề tài 12: FlowerPOS · Singleton Config &amp; Prototype Gift Customization</span>
+    <span>Hotline: <strong th:text="${hotline}">0968 119 088</strong></span>
+</div>
+
 <nav class="navbar">
     <a th:href="@{/catalog}" class="nav-brand">🌸 <span th:text="${shopName}">Tiệm Hoa QNU</span></a>
     <div class="nav-links">
         <a th:href="@{/catalog}" class="active">Cửa hàng</a>
-        <a th:href="@{/cart}" sec:authorize="isAuthenticated()">🛒 Giỏ hàng</a>
+        <a th:href="@{/cart}" sec:authorize="hasAnyRole('CUSTOMER','STAFF')">🛒 Giỏ hàng / POS</a>
         <a th:href="@{/orders}" sec:authorize="isAuthenticated()">📦 Đơn hàng</a>
         <a th:href="@{/inventory}" sec:authorize="hasRole('MANAGER')">⚠️ Kho hàng</a>
     </div>
     <div class="nav-user">
         <a th:href="@{/login}" sec:authorize="isAnonymous()" class="btn btn-sm">Đăng nhập</a>
-        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" style="display:flex; align-items:center; gap:10px; margin:0;">
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" style="display:flex; align-items:center; gap:8px; margin:0;">
             <span class="user-pill">👤 <span sec:authentication="name"></span></span>
             <button type="submit" class="btn btn-secondary btn-sm">Đăng xuất</button>
         </form>
@@ -30,63 +34,79 @@
 
     <div class="hero">
         <div>
-            <h1>Tiệm Hoa &amp; Quà Tặng QNU</h1>
-            <p>Thiết kế bó hoa theo yêu cầu · Gói quà cao cấp · Ghi thiệp miễn phí</p>
+            <h1 th:text="${shopName}">Tiệm Hoa &amp; Quà Tặng QNU</h1>
+            <p>Hỗ trợ bán Online &amp; POS tại quầy · Tùy biến gói quà/thiệp độc lập · Cảnh báo tồn kho EX-03 (≤ <span th:text="${threshold}">5</span>)</p>
         </div>
         <form th:action="@{/catalog}" method="get" class="search-bar">
-            <input type="text" name="occasion" th:value="${occasion}" placeholder="Tìm dịp tặng (Sinh nhật, Khai trương...)">
+            <input type="text" name="occasion" th:value="${occasion}" placeholder="Tìm theo dịp (Sinh nhat, Valentine...)">
             <button type="submit" class="btn btn-light">Tìm kiếm</button>
         </form>
     </div>
 
-    <div class="chips">
-        <a th:href="@{/catalog}" class="chip" th:classappend="${occasion == ''} ? 'active'">Tất cả</a>
-        <a th:href="@{/catalog(occasion='Sinh nhat')}" class="chip" th:classappend="${occasion == 'Sinh nhat'} ? 'active'">🎂 Sinh nhật</a>
-        <a th:href="@{/catalog(occasion='Tot nghiep')}" class="chip" th:classappend="${occasion == 'Tot nghiep'} ? 'active'">🎓 Tốt nghiệp</a>
-        <a th:href="@{/catalog(occasion='Khai truong')}" class="chip" th:classappend="${occasion == 'Khai truong'} ? 'active'">🎉 Khai trương</a>
-        <a th:href="@{/catalog(occasion='Ky niem')}" class="chip" th:classappend="${occasion == 'Ky niem'} ? 'active'">💐 Kỷ niệm</a>
-        <a th:href="@{/catalog(occasion='Valentine')}" class="chip" th:classappend="${occasion == 'Valentine'} ? 'active'">💝 Valentine</a>
-        <a th:href="@{/catalog(occasion='Tri an')}" class="chip" th:classappend="${occasion == 'Tri an'} ? 'active'">🎁 Tri ân</a>
-    </div>
+    <div class="shop-layout">
+        <aside class="sidebar-card">
+            <h3 class="sidebar-title">Dịp tặng hoa</h3>
+            <ul class="sidebar-list">
+                <li><a th:href="@{/catalog}" th:classappend="${occasion == ''} ? 'active'">Tất cả sản phẩm</a></li>
+                <li><a th:href="@{/catalog(occasion='Sinh nhat')}" th:classappend="${occasion == 'Sinh nhat'} ? 'active'">Sinh nhật</a></li>
+                <li><a th:href="@{/catalog(occasion='Tot nghiep')}" th:classappend="${occasion == 'Tot nghiep'} ? 'active'">Tốt nghiệp</a></li>
+                <li><a th:href="@{/catalog(occasion='Khai truong')}" th:classappend="${occasion == 'Khai truong'} ? 'active'">Khai trương</a></li>
+                <li><a th:href="@{/catalog(occasion='Chuc mung')}" th:classappend="${occasion == 'Chuc mung'} ? 'active'">Chúc mừng</a></li>
+                <li><a th:href="@{/catalog(occasion='Valentine')}" th:classappend="${occasion == 'Valentine'} ? 'active'">Valentine</a></li>
+                <li><a th:href="@{/catalog(occasion='Ky niem')}" th:classappend="${occasion == 'Ky niem'} ? 'active'">Kỷ niệm</a></li>
+                <li><a th:href="@{/catalog(occasion='Tri an')}" th:classappend="${occasion == 'Tri an'} ? 'active'">Tri ân</a></li>
+                <li><a th:href="@{/catalog(occasion='Moi dip')}" th:classappend="${occasion == 'Moi dip'} ? 'active'">Phụ kiện &amp; thiệp</a></li>
+            </ul>
+            <h3 class="sidebar-title">Mô hình thiết kế</h3>
+            <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.5;">
+                • <strong>Singleton:</strong> <code>ShopConfigSingleton</code><br>
+                • <strong>Prototype:</strong> <code>GiftCustomization</code><br>
+                • <strong>BR-01:</strong> Chặn đặt vượt tồn kho<br>
+                • <strong>BR-02:</strong> Chặn SP ngừng bán<br>
+                • <strong>EX-03:</strong> Cảnh báo tồn ≤ <span th:text="${threshold}">5</span>
+            </p>
+        </aside>
 
-    <div class="product-grid">
-        <div class="product-card" th:each="p : ${products}" th:with="qty=${stockMap[p.id.toString()]}">
-            <div class="product-cover">
-                <span th:if="${p.occasion == 'Sinh nhat'}">🌹</span>
-                <span th:if="${p.occasion == 'Tot nghiep'}">🌻</span>
-                <span th:if="${p.occasion == 'Khai truong'}">🌺</span>
-                <span th:if="${p.occasion == 'Ky niem'}">🌷</span>
-                <span th:if="${p.occasion == 'Valentine'}">💐</span>
-                <span th:if="${p.occasion == 'Tri an'}">🎁</span>
-                <span th:if="${p.occasion != 'Sinh nhat' and p.occasion != 'Tot nghiep' and p.occasion != 'Khai truong' and p.occasion != 'Ky niem' and p.occasion != 'Valentine' and p.occasion != 'Tri an'}">🌸</span>
-
-                <span th:if="${!p.active}" class="badge badge-off">Ngừng bán</span>
-                <span th:if="${p.active and qty <= threshold}" class="badge badge-warn">Sắp hết (EX-03)</span>
-                <span th:if="${p.active and qty > threshold}" class="badge badge-ok">Còn hàng</span>
+        <main>
+            <div style="margin-bottom:12px; font-size:14px; color:var(--muted);">
+                Hiển thị <strong th:text="${products.size()}">0</strong> sản phẩm
             </div>
-            <div class="product-body">
-                <div class="product-meta" th:text="${p.occasion}">Sinh nhật</div>
-                <h3 class="product-title" th:text="${p.name}">Bó Hồng Đỏ</h3>
-                <p class="product-desc">Gói: <span th:text="${p.wrappingStyle}"></span> · Chuẩn bị: <span th:text="${p.preparationTimeMinutes}"></span> phút</p>
+            <div class="product-grid">
+                <div class="product-card" th:each="p : ${products}">
+                    <div>
+                        <div class="product-header">
+                            <span class="product-meta" th:text="${p.occasion}">Sinh nhat</span>
+                            <span th:if="${!p.active}" class="badge badge-off">Ngừng bán</span>
+                            <span th:if="${p.active and p.stockQuantity <= threshold}" class="badge badge-warn">Sắp hết (EX-03)</span>
+                            <span th:if="${p.active and p.stockQuantity > threshold}" class="badge badge-ok">Còn hàng</span>
+                        </div>
+                        <h3 class="product-title" th:text="${p.name}">Bó Hồng Đỏ</h3>
+                        <p class="product-desc">Gói mặc định: <span th:text="${p.wrappingStyle}"></span> · <span th:text="${p.preparationTimeMinutes}"></span> phút</p>
+                    </div>
+                    <div>
+                        <div class="product-price-row">
+                            <span class="price" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">350,000 đ</span>
+                            <span class="stock-text">Tồn: <strong th:text="${p.stockQuantity}">10</strong></span>
+                        </div>
 
-                <div class="product-price-row">
-                    <span class="price" th:text="${#numbers.formatDecimal(p.price.number, 0, 'COMMA', 0, 'POINT')} + ' €'">350,000 €</span>
-                    <span class="stock-text">Tồn: <strong th:text="${qty}">10</strong></span>
+                        <form sec:authorize="hasAnyRole('CUSTOMER','STAFF')" th:if="${p.active and p.stockQuantity > 0}"
+                              th:action="@{/cart/add}" method="post" style="display:flex; gap:8px;">
+                            <input type="hidden" name="productId" th:value="${p.id}">
+                            <input type="number" name="quantity" value="1" min="1" th:max="${p.stockQuantity}" style="width:64px;">
+                            <button type="submit" class="btn btn-sm" style="flex:1;">+ Thêm giỏ</button>
+                        </form>
+                        <a sec:authorize="isAnonymous()" th:if="${p.active and p.stockQuantity > 0}" th:href="@{/login}" class="btn btn-sm btn-block">Đăng nhập để đặt</a>
+                        <a sec:authorize="hasRole('MANAGER')" th:href="@{/inventory}" class="btn btn-secondary btn-sm btn-block">Quản lý kho</a>
+                        <button th:if="${!p.active or p.stockQuantity <= 0}" type="button" class="btn btn-secondary btn-sm btn-block" disabled>Ngừng kinh doanh</button>
+                    </div>
                 </div>
-
-                <form th:if="${p.active and qty > 0}" th:action="@{/cart/add}" method="post" style="display:flex; gap:8px;">
-                    <input type="hidden" name="productId" th:value="${p.id}">
-                    <input type="number" name="quantity" value="1" min="1" th:max="${qty}" style="width:68px;">
-                    <button type="submit" class="btn btn-sm" style="flex:1;">+ Thêm vào giỏ</button>
-                </form>
-                <button th:if="${!p.active or qty <= 0}" type="button" class="btn btn-secondary btn-sm btn-block" disabled style="opacity:0.6; cursor:not-allowed;">Không khả dụng</button>
             </div>
-        </div>
+        </main>
     </div>
 </div>
 
 <div class="footer">
-    <strong>FlowerPOS · Đề tài 12: Quản lý cửa hàng hoa và quà tặng</strong> — Salespoint 11.0.0 · Spring Boot 4.0.0 · Nhóm 3 (Trần Văn Nam, Phạm Quang Tùng, Phạm Nguyên Minh Tấn)
+    <strong>FlowerPOS · Đề tài 12: Quản lý cửa hàng hoa và quà tặng</strong> — Nhóm 3 (Trần Văn Nam, Phạm Quang Tùng, Phạm Nguyên Minh Tấn)
 </div>
 </body>
 </html>
