@@ -100,7 +100,7 @@ public class DataInitializer implements org.salespointframework.core.DataInitial
             for (Seed seed : seeds) {
                 GiftProduct p = new GiftProduct(
                     seed.name(),
-                    Money.of(seed.priceVnd(), "VND"),
+                    Money.of(seed.priceVnd(), "EUR"),
                     seed.occasion(),
                     seed.wrapping(),
                     seed.prepMin()
