@@ -1,43 +1,57 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>Lich su don hang - FlowerPOS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử đơn hàng - FlowerPOS</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<nav>
-    <div>
-        <a th:href="@{/catalog}"><strong>🌸 <span th:text="${shopName}">FlowerPOS</span></strong></a>
-        <a th:href="@{/catalog}">San pham</a>
-        <a th:href="@{/cart}">Gio hang</a>
-        <a th:href="@{/orders}">Don hang</a>
+<nav class="navbar">
+    <a th:href="@{/catalog}" class="nav-brand">🌸 <span th:text="${shopName}">Tiệm Hoa QNU</span></a>
+    <div class="nav-links">
+        <a th:href="@{/catalog}">Cửa hàng</a>
+        <a th:href="@{/cart}">🛒 Giỏ hàng</a>
+        <a th:href="@{/orders}" class="active">📦 Đơn hàng</a>
+        <a th:href="@{/inventory}" sec:authorize="hasRole('MANAGER')">⚠️ Kho hàng</a>
+    </div>
+    <div class="nav-user">
+        <span class="user-pill">👤 <span sec:authentication="name"></span></span>
     </div>
 </nav>
+
 <div class="container">
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Đơn hàng đã hoàn tất</div>
+            <div class="stat-value" th:text="${orders.size()}">5</div>
+        </div>
+    </div>
+
     <div class="card">
-        <h2>Lich su Don hang da hoan tat</h2>
-        <div th:if="${orders.isEmpty()}">
-            <p>Chua co don hang nao.</p>
+        <h2>Lịch sử đơn hàng (COMPLETED)</h2>
+        <div th:if="${orders.isEmpty()}" style="text-align:center; padding:32px; color:var(--muted);">
+            Chưa có đơn hàng nào.
         </div>
         <table th:unless="${orders.isEmpty()}">
             <thead>
                 <tr>
-                    <th>Ma don</th>
-                    <th>Dip tang</th>
-                    <th>Kieu goi</th>
-                    <th>Loi nhan thiep</th>
-                    <th>Tong tien</th>
+                    <th>Mã đơn</th>
+                    <th>Dịp tặng</th>
+                    <th>Kiểu gói</th>
+                    <th>Lời nhắn trên thiệp</th>
+                    <th style="text-align:right;">Tổng tiền</th>
                 </tr>
             </thead>
             <tbody>
                 <tr th:each="o : ${orders}">
-                    <td th:text="${o.id}"></td>
-                    <td th:text="${o.targetOccasion}"></td>
+                    <td><code style="font-size:12px;" th:text="${#strings.abbreviate(o.id.toString(), 14)}"></code></td>
+                    <td><span class="badge badge-ok" th:text="${o.targetOccasion}"></span></td>
                     <td th:text="${o.requestedWrapping}"></td>
-                    <td th:text="${o.giftMessage}"></td>
-                    <td th:text="${#numbers.formatDecimal(o.total.number, 0, 'COMMA', 0, 'POINT')} + ' VND'"></td>
+                    <td style="font-style:italic; color:var(--muted);" th:text="${o.giftMessage}"></td>
+                    <td style="text-align:right; font-weight:700; color:var(--primary);" th:text="${#numbers.formatDecimal(o.total.number, 0, 'COMMA', 0, 'POINT')} + ' €'"></td>
                 </tr>
             </tbody>
         </table>

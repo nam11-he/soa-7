@@ -1,41 +1,62 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>Ton kho (EX-03) - FlowerPOS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Tồn kho (EX-03) - FlowerPOS</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<nav>
-    <div>
-        <a th:href="@{/catalog}"><strong>🌸 <span th:text="${shopName}">FlowerPOS</span></strong></a>
-        <a th:href="@{/catalog}">San pham</a>
-        <a th:href="@{/cart}">Gio hang</a>
-        <a th:href="@{/orders}">Don hang</a>
-        <a th:href="@{/inventory}">Ton kho (EX-03)</a>
+<nav class="navbar">
+    <a th:href="@{/catalog}" class="nav-brand">🌸 <span th:text="${shopName}">Tiệm Hoa QNU</span></a>
+    <div class="nav-links">
+        <a th:href="@{/catalog}">Cửa hàng</a>
+        <a th:href="@{/cart}">🛒 Giỏ hàng</a>
+        <a th:href="@{/orders}">📦 Đơn hàng</a>
+        <a th:href="@{/inventory}" class="active">⚠️ Kho hàng</a>
+    </div>
+    <div class="nav-user">
+        <span class="user-pill">👤 <span sec:authentication="name"></span></span>
     </div>
 </nav>
+
 <div class="container">
-    <div class="card">
-        <h2>Quan ly Ton kho & Canh bao sap het hang (EX-03)</h2>
-        <div th:if="${lowStockCount > 0}" class="alert alert-error">
-            Co <strong th:text="${lowStockCount}"></strong> san pham dang o muc ton kho thap (&lt;= <span th:text="${threshold}"></span>)!
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Tổng mặt hàng</div>
+            <div class="stat-value" th:text="${items.size()}">30</div>
         </div>
+        <div class="stat-card">
+            <div class="stat-label">Cảnh báo sắp hết (≤ <span th:text="${threshold}">5</span>)</div>
+            <div class="stat-value danger" th:text="${lowStockCount}">7</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Ngưỡng cảnh báo EX-03</div>
+            <div class="stat-value" th:text="${threshold}">5</div>
+        </div>
+    </div>
+
+    <div th:if="${lowStockCount > 0}" class="alert alert-error">
+        ⚠️ Có <strong th:text="${lowStockCount}"></strong> sản phẩm đang ở mức tồn kho thấp (&le; <span th:text="${threshold}"></span>). Cần nhập hàng bổ sung sớm!
+    </div>
+
+    <div class="card">
+        <h2>Chi tiết tồn kho toàn cửa hàng</h2>
         <table>
             <thead>
                 <tr>
-                    <th>San pham</th>
-                    <th>So luong ton</th>
-                    <th>Canh bao</th>
+                    <th>Sản phẩm</th>
+                    <th>Số lượng tồn</th>
+                    <th>Trạng thái</th>
                 </tr>
             </thead>
             <tbody>
                 <tr th:each="item : ${items}" th:with="q=${item.quantity.amount.intValue()}">
-                    <td th:text="${item.product.name}"></td>
+                    <td><strong th:text="${item.product.name}"></strong></td>
                     <td th:text="${q}"></td>
                     <td>
-                        <span th:if="${q <= threshold}" class="badge badge-warn">Sap het hang</span>
-                        <span th:if="${q > threshold}" class="badge badge-ok">Binh thuong</span>
+                        <span th:if="${q <= threshold}" class="badge badge-warn">Sắp hết hàng (EX-03)</span>
+                        <span th:if="${q > threshold}" class="badge badge-ok">Bình thường</span>
                     </td>
                 </tr>
             </tbody>

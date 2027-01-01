@@ -1,71 +1,85 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>Gio hang & Thanh toan - FlowerPOS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng &amp; Thanh toán - FlowerPOS</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<nav>
-    <div>
-        <a th:href="@{/catalog}"><strong>🌸 <span th:text="${shopName}">FlowerPOS</span></strong></a>
-        <a th:href="@{/catalog}">San pham</a>
-        <a th:href="@{/cart}">Gio hang</a>
-        <a th:href="@{/orders}">Don hang</a>
+<nav class="navbar">
+    <a th:href="@{/catalog}" class="nav-brand">🌸 <span th:text="${shopName}">Tiệm Hoa QNU</span></a>
+    <div class="nav-links">
+        <a th:href="@{/catalog}">Cửa hàng</a>
+        <a th:href="@{/cart}" class="active">🛒 Giỏ hàng</a>
+        <a th:href="@{/orders}">📦 Đơn hàng</a>
+        <a th:href="@{/inventory}" sec:authorize="hasRole('MANAGER')">⚠️ Kho hàng</a>
+    </div>
+    <div class="nav-user">
+        <span class="user-pill">👤 <span sec:authentication="name"></span></span>
     </div>
 </nav>
+
 <div class="container">
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
-    <div class="card">
-        <h2>Gio hang hien tai</h2>
-        <div th:if="${cart.isEmpty()}">
-            <p>Gio hang dang trong. <a th:href="@{/catalog}">Quay lai chon san pham</a>.</p>
-        </div>
-        <div th:unless="${cart.isEmpty()}">
+    <div th:if="${cart.isEmpty()}" class="card" style="text-align:center; padding:56px 24px;">
+        <div style="font-size:48px; margin-bottom:12px;">🛒</div>
+        <h2>Giỏ hàng của bạn đang trống</h2>
+        <p style="color:var(--muted); margin-bottom:20px;">Hãy chọn thêm hoa tươi hoặc quà tặng để tạo đơn hàng mới.</p>
+        <a th:href="@{/catalog}" class="btn">← Xem danh mục sản phẩm</a>
+    </div>
+
+    <div th:unless="${cart.isEmpty()}" class="split-grid">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h2 style="margin:0;">Sản phẩm trong giỏ</h2>
+                <form th:action="@{/cart/clear}" method="post" style="margin:0;">
+                    <button type="submit" class="btn btn-secondary btn-sm">Xóa giỏ hàng</button>
+                </form>
+            </div>
             <table>
                 <thead>
                     <tr>
-                        <th>San pham</th>
-                        <th>So luong</th>
-                        <th>Thanh tien</th>
+                        <th>Sản phẩm</th>
+                        <th>SL</th>
+                        <th style="text-align:right;">Thành tiền</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr th:each="item : ${cart}">
-                        <td th:text="${item.productName}"></td>
+                        <td><strong th:text="${item.productName}"></strong></td>
                         <td th:text="${item.quantity.amount}"></td>
-                        <td th:text="${#numbers.formatDecimal(item.price.number, 0, 'COMMA', 0, 'POINT')} + ' VND'"></td>
+                        <td style="text-align:right; font-weight:600;" th:text="${#numbers.formatDecimal(item.price.number, 0, 'COMMA', 0, 'POINT')} + ' €'"></td>
                     </tr>
                 </tbody>
             </table>
-            <p style="text-align:right; font-size:18px; font-weight:bold;">
-                Tong tien hang: <span th:text="${#numbers.formatDecimal(cart.price.number, 0, 'COMMA', 0, 'POINT')} + ' VND'"></span>
-            </p>
-            <form th:action="@{/cart/clear}" method="post" style="margin-bottom:20px;">
-                <button type="submit" class="btn btn-secondary">Xoa gio hang</button>
-            </form>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; padding-top:16px; border-top:2px solid var(--border);">
+                <span style="font-size:16px; font-weight:600;">Tổng tiền hàng:</span>
+                <span style="font-size:24px; font-weight:800; color:var(--primary);" th:text="${#numbers.formatDecimal(cart.price.number, 0, 'COMMA', 0, 'POINT')} + ' €'"></span>
+            </div>
+        </div>
 
-            <hr>
-            <h3>Thong tin qua tang & Thanh toan</h3>
+        <div class="card">
+            <h2>Tùy chỉnh quà tặng &amp; Thanh toán</h2>
             <form th:action="@{/cart/checkout}" method="post">
                 <div class="form-row">
-                    <label>Dip tang</label>
-                    <input type="text" name="occasion" value="Sinh nhat" required style="width:100%; box-sizing:border-box;">
+                    <label>Dịp tặng</label>
+                    <input type="text" name="occasion" value="Sinh nhat" required>
                 </div>
                 <div class="form-row">
-                    <label>Kieu goi qua</label>
-                    <select name="wrappingStyle" style="width:100%; box-sizing:border-box;">
-                        <option value="Co ban">Co ban (Mien phi)</option>
-                        <option value="Cao cap">Cao cap (+25.000 VND)</option>
+                    <label>Kiểu gói quà</label>
+                    <select name="wrappingStyle">
+                        <option value="Co ban">Cơ bản (Miễn phí)</option>
+                        <option value="Cao cap">Cao cấp (+25,000 phụ phí)</option>
                     </select>
                 </div>
                 <div class="form-row">
-                    <label>Loi nhan tren thiep</label>
-                    <textarea name="giftMessage" rows="3" placeholder="Chuc mung sinh nhat vui ve!" style="width:100%; box-sizing:border-box;"></textarea>
+                    <label>Lời nhắn trên thiệp</label>
+                    <textarea name="giftMessage" rows="4" placeholder="Chúc mừng sinh nhật thật vui vẻ và hạnh phúc!"></textarea>
                 </div>
-                <button type="submit" class="btn">Thanh toan & Luu don</button>
+                <button type="submit" class="btn btn-block" style="padding:12px; font-size:15px;">✓ Xác nhận thanh toán &amp; Lưu đơn</button>
             </form>
         </div>
     </div>
