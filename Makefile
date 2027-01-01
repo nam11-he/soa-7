@@ -1,24 +1,42 @@
 PORT ?= 8080
 COMPOSE := docker compose
 
-.PHONY: help build demo test up down restart logs ps clean local-run
+.PHONY: help build demo test up down restart logs ps clean local-run info
 
 help:
-	@echo "=========================================="
-	@echo " FLOWERPOS (DE TAI 12) - LENH MAKE"
-	@echo "=========================================="
-	@echo "  make build      - Dong goi Docker & khoi chay toan bo (mac dinh cong 8080)"
-	@echo "  make demo       - Reset DB H2 & nap lai toan bo du lieu demo moi (3 user + 10 san pham)"
+	@echo "=============================================================="
+	@echo "  FLOWERPOS (DE TAI 12) - QUAN LY CUA HANG HOA & QUA TANG"
+	@echo "  Nhom 3: Tran Van Nam | Pham Quang Tung | Pham Nguyen Minh Tan"
+	@echo "=============================================================="
+	@echo "  make build      - Dong goi Docker & khoi chay (mac dinh cong $(PORT))"
+	@echo "  make demo       - Reset DB H2 & nap du lieu mau (3 user + 10 san pham)"
 	@echo "  make test       - Chay toan bo Unit Test (JUnit 5 + Mockito)"
-	@echo "  make up         - Khoi chay container (khong build lai)"
-	@echo "  make down       - Dung va xoa container"
-	@echo "  make restart    - Khoi dong lai container"
+	@echo "  make info       - Hien thi thong tin URL, tai khoan & chuc nang"
 	@echo "  make logs       - Xem log ung dung"
-	@echo "  make ps         - Kiem tra trang thai container"
-	@echo "  make clean      - Xoa container, image va thu muc target/"
+	@echo "  make down       - Dung va xoa container"
+	@echo "  make clean      - Xoa container, image, target/ va data/"
 	@echo "  make local-run  - Chay truc tiep bang Maven (khong qua Docker)"
-	@echo "=========================================="
-	@echo " Doi cong: make build PORT=9090"
+	@echo "=============================================================="
+
+info:
+	@echo "=============================================================="
+	@echo "  DE TAI 12: QUAN LY CUA HANG HOA VA QUA TANG (SALESPOINT 11)"
+	@echo "--------------------------------------------------------------"
+	@echo "  URL truy cap   : http://localhost:$(PORT)"
+	@echo "  Dang nhap      : http://localhost:$(PORT)/login"
+	@echo "  Danh sach hoa  : http://localhost:$(PORT)/catalog"
+	@echo "  Gio hang       : http://localhost:$(PORT)/cart"
+	@echo "  Lich su don    : http://localhost:$(PORT)/orders"
+	@echo "  Ton kho (EX-03): http://localhost:$(PORT)/inventory"
+	@echo "  H2 Console     : http://localhost:$(PORT)/h2-console"
+	@echo "--------------------------------------------------------------"
+	@echo "  TAI KHOAN DEMO :"
+	@echo "    - Quan ly    : admin  / 123  (Role: MANAGER)"
+	@echo "    - Nhan vien 1: staff1 / 123  (Role: STAFF)"
+	@echo "    - Nhan vien 2: staff2 / 123  (Role: STAFF)"
+	@echo "--------------------------------------------------------------"
+	@echo "  DU LIEU MAU    : 10 san pham (3 SP sap het <= 5, 1 SP ngung ban)"
+	@echo "=============================================================="
 
 build:
 	@echo "[1/3] Dung container cu neu co..."
@@ -27,23 +45,14 @@ build:
 	@PORT=$(PORT) $(COMPOSE) up -d --build
 	@echo "[3/3] Kiem tra trang thai:"
 	@$(COMPOSE) ps
-	@echo "=========================================="
-	@echo " HOAN TAT! Truy cap: http://localhost:$(PORT)"
-	@echo " Tai khoan demo: admin/123 | staff1/123 | staff2/123"
-	@echo " Xem log: make logs"
-	@echo "=========================================="
+	@$(MAKE) --no-print-directory info PORT=$(PORT)
 
 demo:
 	@echo "[DEMO] Dang xoa DB cu de nap lai du lieu mau day du..."
 	@$(COMPOSE) down --remove-orphans || true
 	@rm -rf ./data
 	@PORT=$(PORT) $(COMPOSE) up -d --build
-	@echo "=========================================="
-	@echo " DA NAP DU LIEU DEMO! (3 tai khoan, 10 san pham hoa & qua tang)"
-	@echo " Truy cap: http://localhost:$(PORT)"
-	@echo " Quan ly : admin / 123"
-	@echo " Nhan vien: staff1 / 123, staff2 / 123"
-	@echo "=========================================="
+	@$(MAKE) --no-print-directory info PORT=$(PORT)
 
 test:
 	@echo "[TEST] Dang chay Unit Test..."
@@ -52,6 +61,7 @@ test:
 up:
 	@PORT=$(PORT) $(COMPOSE) up -d
 	@$(COMPOSE) ps
+	@$(MAKE) --no-print-directory info PORT=$(PORT)
 
 down:
 	@$(COMPOSE) down --remove-orphans

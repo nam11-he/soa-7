@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -e
 
-echo "=========================================="
+echo "=============================================================="
 echo " AUTO FIX & BUILD - FLOWERPOS (DE TAI 12)"
-echo "=========================================="
+echo "=============================================================="
 
 if ! command -v java &> /dev/null; then
     echo "[THIEU] Chua cai Java."
@@ -23,8 +23,9 @@ if command -v ss &> /dev/null && ss -tulpn 2>/dev/null | grep -q ":8080 "; then
     echo "[FIX] Cong 8080 dang ban -> tu dong chuyen sang cong $PORT"
 fi
 
-mvn clean test-compile
-echo "=========================================="
+mvn clean test
+echo "=============================================================="
 echo " Khoi chay tai: http://localhost:$PORT"
-echo "=========================================="
+echo " Tai khoan demo: admin/123 | staff1/123 | staff2/123"
+echo "=============================================================="
 mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=$PORT
