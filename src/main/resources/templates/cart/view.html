@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gio hang & Thanh toan - FlowerPOS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav>
+    <div>
+        <a th:href="@{/catalog}"><strong>🌸 <span th:text="${shopName}">FlowerPOS</span></strong></a>
+        <a th:href="@{/catalog}">San pham</a>
+        <a th:href="@{/cart}">Gio hang</a>
+        <a th:href="@{/orders}">Don hang</a>
+    </div>
+</nav>
+<div class="container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <h2>Gio hang hien tai</h2>
+        <div th:if="${cart.isEmpty()}">
+            <p>Gio hang dang trong. <a th:href="@{/catalog}">Quay lai chon san pham</a>.</p>
+        </div>
+        <div th:unless="${cart.isEmpty()}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>San pham</th>
+                        <th>So luong</th>
+                        <th>Thanh tien</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${cart}">
+                        <td th:text="${item.productName}"></td>
+                        <td th:text="${item.quantity.amount}"></td>
+                        <td th:text="${#numbers.formatDecimal(item.price.number, 0, 'COMMA', 0, 'POINT')} + ' VND'"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="text-align:right; font-size:18px; font-weight:bold;">
+                Tong tien hang: <span th:text="${#numbers.formatDecimal(cart.price.number, 0, 'COMMA', 0, 'POINT')} + ' VND'"></span>
+            </p>
+            <form th:action="@{/cart/clear}" method="post" style="margin-bottom:20px;">
+                <button type="submit" class="btn btn-secondary">Xoa gio hang</button>
+            </form>
+
+            <hr>
+            <h3>Thong tin qua tang & Thanh toan</h3>
+            <form th:action="@{/cart/checkout}" method="post">
+                <div class="form-row">
+                    <label>Dip tang</label>
+                    <input type="text" name="occasion" value="Sinh nhat" required style="width:100%; box-sizing:border-box;">
+                </div>
+                <div class="form-row">
+                    <label>Kieu goi qua</label>
+                    <select name="wrappingStyle" style="width:100%; box-sizing:border-box;">
+                        <option value="Co ban">Co ban (Mien phi)</option>
+                        <option value="Cao cap">Cao cap (+25.000 VND)</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Loi nhan tren thiep</label>
+                    <textarea name="giftMessage" rows="3" placeholder="Chuc mung sinh nhat vui ve!" style="width:100%; box-sizing:border-box;"></textarea>
+                </div>
+                <button type="submit" class="btn">Thanh toan & Luu don</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
