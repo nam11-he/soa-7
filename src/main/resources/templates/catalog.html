@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh muc hoa & qua tang - FlowerPOS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav>
+    <div>
+        <a th:href="@{/catalog}"><strong>🌸 <span th:text="${shopName}">FlowerPOS</span></strong></a>
+        <a th:href="@{/catalog}">San pham</a>
+        <a th:href="@{/cart}" sec:authorize="isAuthenticated()">Gio hang</a>
+        <a th:href="@{/orders}" sec:authorize="isAuthenticated()">Don hang</a>
+        <a th:href="@{/inventory}" sec:authorize="hasRole('MANAGER')">Ton kho (EX-03)</a>
+    </div>
+    <div>
+        <a th:href="@{/login}" sec:authorize="isAnonymous()">Dang nhap</a>
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" style="display:inline;">
+            <span sec:authentication="name" style="margin-right:10px;"></span>
+            <button type="submit" class="btn btn-secondary" style="padding:4px 10px;">Dang xuat</button>
+        </form>
+    </div>
+</nav>
+<div class="container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 style="margin:0;">Danh muc Hoa & Qua tang</h2>
+            <form th:action="@{/catalog}" method="get">
+                <input type="text" name="occasion" th:value="${occasion}" placeholder="Loc theo dip tang...">
+                <button type="submit" class="btn">Loc</button>
+            </form>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Ten san pham</th>
+                    <th>Gia</th>
+                    <th>Dip tang</th>
+                    <th>Kieu goi</th>
+                    <th>Ton kho</th>
+                    <th>Trang thai</th>
+                    <th>Thao tac</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${products}" th:with="qty=${stockMap[p.id.toString()]}">
+                    <td th:text="${p.name}"></td>
+                    <td th:text="${#numbers.formatDecimal(p.price.number, 0, 'COMMA', 0, 'POINT')} + ' VND'"></td>
+                    <td th:text="${p.occasion}"></td>
+                    <td th:text="${p.wrappingStyle}"></td>
+                    <td th:text="${qty}"></td>
+                    <td>
+                        <span th:if="${!p.active}" class="badge badge-off">Ngung ban</span>
+                        <span th:if="${p.active and qty <= threshold}" class="badge badge-warn">Sap het (EX-03)</span>
+                        <span th:if="${p.active and qty > threshold}" class="badge badge-ok">Con hang</span>
+                    </td>
+                    <td>
+                        <form th:if="${p.active and qty > 0}" th:action="@{/cart/add}" method="post" style="display:flex; gap:6px;">
+                            <input type="hidden" name="productId" th:value="${p.id}">
+                            <input type="number" name="quantity" value="1" min="1" th:max="${qty}" style="width:55px;">
+                            <button type="submit" class="btn">Them</button>
+                        </form>
+                        <span th:if="${!p.active or qty <= 0}" style="color:#999;">Khong kha dung</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

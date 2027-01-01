@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ton kho (EX-03) - FlowerPOS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav>
+    <div>
+        <a th:href="@{/catalog}"><strong>🌸 <span th:text="${shopName}">FlowerPOS</span></strong></a>
+        <a th:href="@{/catalog}">San pham</a>
+        <a th:href="@{/cart}">Gio hang</a>
+        <a th:href="@{/orders}">Don hang</a>
+        <a th:href="@{/inventory}">Ton kho (EX-03)</a>
+    </div>
+</nav>
+<div class="container">
+    <div class="card">
+        <h2>Quan ly Ton kho & Canh bao sap het hang (EX-03)</h2>
+        <div th:if="${lowStockCount > 0}" class="alert alert-error">
+            Co <strong th:text="${lowStockCount}"></strong> san pham dang o muc ton kho thap (&lt;= <span th:text="${threshold}"></span>)!
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>San pham</th>
+                    <th>So luong ton</th>
+                    <th>Canh bao</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${items}" th:with="q=${item.quantity.amount.intValue()}">
+                    <td th:text="${item.product.name}"></td>
+                    <td th:text="${q}"></td>
+                    <td>
+                        <span th:if="${q <= threshold}" class="badge badge-warn">Sap het hang</span>
+                        <span th:if="${q > threshold}" class="badge badge-ok">Binh thuong</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

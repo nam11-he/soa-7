@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lich su don hang - FlowerPOS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav>
+    <div>
+        <a th:href="@{/catalog}"><strong>🌸 <span th:text="${shopName}">FlowerPOS</span></strong></a>
+        <a th:href="@{/catalog}">San pham</a>
+        <a th:href="@{/cart}">Gio hang</a>
+        <a th:href="@{/orders}">Don hang</a>
+    </div>
+</nav>
+<div class="container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div class="card">
+        <h2>Lich su Don hang da hoan tat</h2>
+        <div th:if="${orders.isEmpty()}">
+            <p>Chua co don hang nao.</p>
+        </div>
+        <table th:unless="${orders.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>Ma don</th>
+                    <th>Dip tang</th>
+                    <th>Kieu goi</th>
+                    <th>Loi nhan thiep</th>
+                    <th>Tong tien</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="o : ${orders}">
+                    <td th:text="${o.id}"></td>
+                    <td th:text="${o.targetOccasion}"></td>
+                    <td th:text="${o.requestedWrapping}"></td>
+                    <td th:text="${o.giftMessage}"></td>
+                    <td th:text="${#numbers.formatDecimal(o.total.number, 0, 'COMMA', 0, 'POINT')} + ' VND'"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
